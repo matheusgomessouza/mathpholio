@@ -11,6 +11,8 @@ Format: `YYYY-MM-DD HH:MM | agent | message`
 - Services and FAQ sections: delete both.
 - Workers: none. Matheus chose to work alone, so the lead builds D, C, B and A in that order on `feat/night-city` and skips the 4 worktrees.
 - Base branch: `origin/master` (`fb01dfc`). The repository has no `main`.
+- Source of truth: the live artifact (Kzuvc9aEzyMvkZ7vCHPF5i, version `1798409905-776a`). The lead read all 702 lines; `docs/redesign/prototype.html` matches it. The reference PNGs can be wrong; the gate renders the prototype live and never uses them.
+- Fonts: `next/font/local` with the hinted latin files that Google Fonts serves to Linux and Windows, in `src/app/fonts/` with their OFL licences. next/font/google gets the unhinted Mac build, and its wider text failed the gate (mobile terminal 1.17%).
 - `npm run build` stays in every gate. Matheus approved it for this repository (1 package, peak 0.88 GB).
 
 ## Requests for lead-owned files
@@ -27,3 +29,8 @@ Format: `YYYY-MM-DD HH:MM | agent | message`
 2026-12-27 20:12 | lead | The contact placeholder renders the old `FormComponent`. Section D restyles it.
 2026-12-27 20:12 | lead | Gate: lint clean, 33 tests pass, build passes (26.6 s, peak 0.88 GB), knip clean, `visual-diff --capture-only` wrote 24 prototype shots. One `--only header` compare against the app ran end to end.
 2026-12-27 20:12 | lead | Phase 0 merged.
+2026-12-27 20:26 | lead | Section D started (terminal, contact). `.sec`, `.sec-head`, `.btn` and `.ctas` moved to `globals.css`, because 4 sections share them. `SectionHeadComponent` renders the heading block.
+2026-12-27 20:26 | lead | Font loader changed to next/font/local with hinted files (Matheus approved). Terminal diff went from 1.17% to 0.00%.
+2026-12-27 20:26 | lead | Contact form: zod rules copy the prototype (name required, valid email, message of 10 or more characters). One summary line, `aria-invalid` on inputs, focus on the first invalid field, no revalidation before the next submit. Success, pending and failure use the live site's existing EmailJS copy.
+2026-12-27 20:26 | lead | Removed react-icons and the old FormField and TextArea components.
+2026-12-27 20:26 | lead | Section D gate: lint clean, 39 tests pass, build passes (24.8 s, peak 0.65 GB), visual diff 8/8 pass (terminal 0.06/0.06/0.00/0.00%, contact 0.06/0.05/0.23/0.22%).

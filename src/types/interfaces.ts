@@ -1,5 +1,3 @@
-import { FieldError, UseFormRegister } from "react-hook-form";
-
 export interface LinkItem {
   label: string;
   href: string;
@@ -191,16 +189,7 @@ export interface CityApi {
 export type ContactFormProps = {
   name: string;
   email: string;
+  company: string;
+  topic: string;
   message: string;
-};
-
-type ValidFieldNames = "name" | "email" | "message";
-
-export type FormFieldProps = {
-  type?: string;
-  placeholder: string;
-  name: ValidFieldNames;
-  register: UseFormRegister<ContactFormProps>;
-  error: FieldError | undefined;
-  valueAsNumber?: boolean;
 };
