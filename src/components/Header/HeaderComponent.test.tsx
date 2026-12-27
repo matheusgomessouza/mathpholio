@@ -1,14 +1,25 @@
 /**
  * @vitest-environment jsdom
  */
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { header } from "@/variables/data";
 import { HeaderComponent } from "./HeaderComponent";
 
 describe("HeaderComponent", () => {
-  it("marks its area for the visual diff", () => {
+  afterEach(cleanup);
+
+  it("links every section from the nav", () => {
     const { container } = render(<HeaderComponent />);
-    const area = container.querySelector('[data-spec="header"]');
-    expect(area).not.toBeNull();
+    expect(container.querySelector('[data-spec="header"]')).not.toBeNull();
+    const nav = screen.getByRole("navigation", { name: header.navLabel });
+    const links = Array.from(nav.querySelectorAll("a")).map((a) => [
+      a.textContent,
+      a.getAttribute("href"),
+    ]);
+    expect(links).toEqual(header.nav.map((link) => [link.label, link.href]));
+    expect(
+      screen.getByRole("link", { name: header.logo }).getAttribute("href")
+    ).toBe("#top");
   });
 });

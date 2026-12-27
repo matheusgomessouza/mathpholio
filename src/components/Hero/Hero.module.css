@@ -1,0 +1,119 @@
+/* Ported from the hero <style> block of docs/redesign/prototype.html. The shared .btn and .ctas
+   rules from the same block live in globals.css. */
+.hero {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 70% at 25% 55%,
+    rgba(7, 5, 26, 0.78),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.hero :global(.wrap) {
+  position: relative;
+}
+.hero :global(.wrap) {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: center;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 720px;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--a3);
+  font-weight: 600;
+  font-size: 15px;
+}
+.status i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--a3);
+  box-shadow: 0 0 10px var(--a3);
+  animation: blink 1.6s infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.lede {
+  font-size: clamp(18px, 2vw, 22px);
+  color: var(--ink);
+  max-width: 620px;
+}
+.lede b {
+  color: var(--a2);
+  font-weight: 600;
+}
+.kana {
+  writing-mode: vertical-rl;
+  font: 700 clamp(40px, 6vw, 80px) / 1 var(--font-display), system-ui,
+    sans-serif;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--a1);
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+  user-select: none;
+}
+.scrollcue {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--mute);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.scrollcue span {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(var(--a2), transparent);
+  animation: drip 1.8s infinite;
+}
+@keyframes drip {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+@media (max-width: 700px) {
+  .kana,
+  .scrollcue {
+    display: none;
+  }
+  .hero :global(.wrap) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

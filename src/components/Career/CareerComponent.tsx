@@ -1,13 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SectionHeadComponent } from "@/components/SectionHead/SectionHeadComponent";
 import { useCity } from "@/context/CityContext";
-import type { Job } from "@/types/interfaces";
+import { useScramble } from "@/hooks/useScramble";
+import type { Job, Stat } from "@/types/interfaces";
 import { career, jobs, stats } from "@/variables/data";
 import styles from "./Career.module.css";
 
 type FilterKey = (typeof career.filters)[number]["key"];
+
+function StatCard({ stat }: { stat: Stat }) {
+  const value = useRef<HTMLElement>(null);
+  useScramble(value, { onView: true });
+  return (
+    <div className={`${styles.stat} panel`}>
+      <b ref={value}>{stat.value}</b>
+      <span>{stat.label}</span>
+    </div>
+  );
+}
 
 function Dossier({ job, dim }: { job: Job; dim: boolean }) {
   const classes = [
@@ -64,10 +76,7 @@ export function CareerComponent() {
         <SectionHeadComponent head={career.head} />
         <div className={styles.stats}>
           {stats.map((stat) => (
-            <div key={stat.value} className={`${styles.stat} panel`}>
-              <b>{stat.value}</b>
-              <span>{stat.label}</span>
-            </div>
+            <StatCard key={stat.value} stat={stat} />
           ))}
         </div>
         <div

@@ -1,4 +1,5 @@
 import type {
+  BootContent,
   CareerContent,
   CityPalette,
   ContactContent,
@@ -27,6 +28,17 @@ export const header: HeaderContent = {
     { label: "Stack", href: "#stack" },
     { label: "Terminal", href: "#terminal" },
     { label: "Contact", href: "#contact" },
+  ],
+};
+
+export const boot: BootContent = {
+  skip: "Click or press any key to skip",
+  lines: [
+    { text: "NEO-SP GRID // node 0451 online" },
+    { text: "Loading city mesh ......... ", ok: "ok" },
+    { text: "Syncing rain shaders ...... ", ok: "ok" },
+    { text: "Decrypting case files ..... ", ok: "ok" },
+    { text: "Welcome, visitor." },
   ],
 };
 

@@ -19,6 +19,16 @@ export interface HeaderContent {
   nav: Array<LinkItem>;
 }
 
+export interface BootLine {
+  text: string;
+  ok?: string;
+}
+
+export interface BootContent {
+  skip: string;
+  lines: Array<BootLine>;
+}
+
 export interface HeroContent {
   status: string;
   name: string;
