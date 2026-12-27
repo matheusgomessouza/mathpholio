@@ -37,6 +37,13 @@ describe("CityContext", () => {
     expect(city.setPalette).toHaveBeenLastCalledWith(2);
   });
 
+  it("keeps setApi stable when the api changes", () => {
+    const { result } = renderHook(() => useCity(), { wrapper });
+    const first = result.current.setApi;
+    act(() => result.current.setApi({ ...idleCityApi }));
+    expect(result.current.setApi).toBe(first);
+  });
+
   it("refuses to run outside the provider", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => renderHook(() => useCity())).toThrow(/CityProvider/);

@@ -3,6 +3,7 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -42,6 +43,11 @@ export function CityProvider({ children }: { children: ReactNode }) {
   const [rain, setRain] = useState(true);
   const [motion, setMotion] = useState(true);
   const [api, setApi] = useState<CityApi>(idleCityApi);
+  // Stable, so the city can register itself from an effect without re-running that effect.
+  const registerApi = useCallback(
+    (next: CityApi | null) => setApi(next ?? idleCityApi),
+    []
+  );
 
   useEffect(() => {
     const colours = cityPalettes[palette];
@@ -64,9 +70,9 @@ export function CityProvider({ children }: { children: ReactNode }) {
       setPalette,
       setRain,
       setMotion,
-      setApi: (next) => setApi(next ?? idleCityApi),
+      setApi: registerApi,
     }),
-    [palette, rain, motion, api]
+    [palette, rain, motion, api, registerApi]
   );
 
   return <CityContext.Provider value={value}>{children}</CityContext.Provider>;
