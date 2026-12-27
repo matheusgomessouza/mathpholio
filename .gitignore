@@ -38,3 +38,5 @@ public/screens
 .env
 src/assets/*.jpg
 *.webp
+# night city redesign: visual diff output
+docs/redesign/visual-diff/

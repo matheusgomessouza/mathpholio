@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import { CityProvider } from "@/context/CityContext";
 
 const ReactQueryDevtools = dynamic(
   () =>
@@ -11,6 +12,9 @@ const ReactQueryDevtools = dynamic(
     ),
   { ssr: false }
 );
+
+// Opt-in: the devtools button is fixed to the viewport and would land in the visual diff shots.
+const showDevtools = process.env.NEXT_PUBLIC_QUERY_DEVTOOLS === "1";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -27,10 +31,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
-      {process.env.NODE_env !== "production" && (
-        <ReactQueryDevtools initialIsOpen={false} />
-      )}
+      <CityProvider>{children}</CityProvider>
+      {showDevtools && <ReactQueryDevtools initialIsOpen={false} />}
     </QueryClientProvider>
   );
 }
