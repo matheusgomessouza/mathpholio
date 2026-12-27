@@ -1,0 +1,10 @@
+/* Ported from the #flash rule of docs/redesign/prototype.html. #city lives in globals.css. */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: #cfe9ff;
+  opacity: 0;
+  transition: opacity 0.5s;
+}

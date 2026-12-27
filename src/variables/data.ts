@@ -1,10 +1,12 @@
 import type {
   BootContent,
   CareerContent,
+  CityBillboard,
   CityPalette,
   ContactContent,
   HeaderContent,
   HeroContent,
+  HudContent,
   Job,
   Project,
   SectionHead,
@@ -704,6 +706,19 @@ export const contact: ContactContent = {
     "Based in Brazil, working remotely",
     "Built with Next.js and Three.js",
   ],
+};
+
+export const hud: HudContent = {
+  label: "City controls",
+  rain: "Rain",
+  neon: "Neon",
+  warp: "Warp",
+  motion: "Motion",
+};
+
+export const cityBillboard: CityBillboard = {
+  title: "マテウス",
+  subtitle: "full-stack systems",
 };
 
 export const cityPalettes: Array<CityPalette> = [

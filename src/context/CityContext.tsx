@@ -9,21 +9,12 @@ import {
   useMemo,
   useState,
 } from "react";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { idleCityApi } from "@/lib/city/idleCityApi";
 import type { CityApi } from "@/types/interfaces";
 import { cityPalettes } from "@/variables/data";
 
-const noop = () => {};
-
-/** Used until the city mounts, and for good when WebGL is unavailable. */
-export const idleCityApi: CityApi = {
-  pulse: noop,
-  flash: noop,
-  warp: noop,
-  setPalette: noop,
-  setRain: noop,
-  setMotion: noop,
-  dispose: noop,
-};
+export { idleCityApi };
 
 interface CityContextValue {
   palette: number;
@@ -57,6 +48,10 @@ export function CityProvider({ children }: { children: ReactNode }) {
     root.setProperty("--a3", colours.a3);
     api.setPalette(palette);
   }, [palette, api]);
+
+  // As in the prototype, the Motion control follows the system setting whenever that setting changes.
+  const reduce = usePrefersReducedMotion();
+  useEffect(() => setMotion(!reduce), [reduce]);
 
   useEffect(() => api.setRain(rain), [rain, api]);
   useEffect(() => api.setMotion(motion), [motion, api]);

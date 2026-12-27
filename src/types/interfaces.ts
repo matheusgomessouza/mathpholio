@@ -186,6 +186,19 @@ export interface CityPalette {
   fog: number;
 }
 
+export interface CityBillboard {
+  title: string;
+  subtitle: string;
+}
+
+export interface HudContent {
+  label: string;
+  rain: string;
+  neon: string;
+  warp: string;
+  motion: string;
+}
+
 export interface CityApi {
   pulse: () => void;
   flash: () => void;
