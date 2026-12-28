@@ -39,9 +39,16 @@ interface Voice {
   nextBell: number;
 }
 
+type MediaChannel = Pick<HTMLMediaElement, "play" | "pause">;
+
+interface AmbienceOptions {
+  channel?: MediaChannel;
+  random?: () => number;
+}
+
 export function createAmbience(
   ctx: AudioContext,
-  random: () => number = Math.random
+  { channel, random = Math.random }: AmbienceOptions = {}
 ): Ambience {
   const gain = (value: number, destination?: AudioNode) => {
     const node = ctx.createGain();
@@ -109,9 +116,17 @@ export function createAmbience(
   reverb.buffer = impulse;
   reverb.connect(gain(0.7, master));
 
-  // resume() rejects outside a user gesture in some browsers, as on a tab that comes back. The next
-  // click on Sound resumes the context again.
-  const wake = () => ctx.resume().catch(() => undefined);
+  // resume() and play() reject outside a user gesture in some browsers, as on a tab that comes back.
+  // The next click on Sound starts both again.
+  const wake = () => {
+    void ctx.resume().catch(() => undefined);
+    void channel?.play().catch(() => undefined);
+  };
+  // An idle running context keeps the audio hardware awake, which costs battery on phones.
+  const idle = () => {
+    void ctx.suspend();
+    channel?.pause();
+  };
 
   let voice: Voice | null = null;
   const teardowns = new Set<ReturnType<typeof setTimeout>>();
@@ -255,26 +270,27 @@ export function createAmbience(
     const teardown = setTimeout(() => {
       teardowns.delete(teardown);
       silence(v);
-      // An idle running context keeps the audio hardware awake, which costs battery on phones.
-      if (!voice) void ctx.suspend();
+      if (!voice) idle();
     }, (FADE_SECONDS + 0.2) * 1000);
     teardowns.add(teardown);
   }
 
   const onVisibility = () => {
     if (!voice) return;
-    if (document.hidden) void ctx.suspend();
-    else void wake();
+    if (document.hidden) idle();
+    else wake();
   };
   document.addEventListener("visibilitychange", onVisibility);
 
   return {
     setPlaying(on) {
       if (on && !voice) {
-        void wake();
+        wake();
         start();
       } else if (!on && voice) {
         stop();
+      } else if (!on && teardowns.size === 0) {
+        idle();
       }
     },
     dispose() {
@@ -285,6 +301,7 @@ export function createAmbience(
         voice = null;
       }
       teardowns.forEach(clearTimeout);
+      channel?.pause();
       void ctx.close();
     },
   };
