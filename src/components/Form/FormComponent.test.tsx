@@ -83,27 +83,27 @@ describe("FormComponent", () => {
     expect(caps).toEqual(["100", "254", "100", "5000"]);
   });
 
-  it("refuses a company or message one character over the cap and names both", async () => {
+  it("refuses every field one character over the cap and names them all", async () => {
     const { field, fill, submit } = setup();
-    fill("Name", "Ana");
-    fill("Email", "ana@example.com");
+    fill("Name", "n".repeat(101));
+    fill("Email", `${"e".repeat(243)}@example.com`);
     fill("Company", "c".repeat(101));
     fill("Message", "m".repeat(5001));
     submit();
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toBe(
-        "Company, Message need a valid value."
+        "Name, Email, Company, Message need a valid value."
       )
     );
     expect(field("Company").getAttribute("aria-invalid")).toBe("true");
     expect(sendForm).not.toHaveBeenCalled();
   });
 
-  it("sends a company and a message at the exact cap", async () => {
+  it("sends every field at the exact cap", async () => {
     sendForm.mockResolvedValue({ status: 200 });
     const { fill, submit } = setup();
-    fill("Name", "Ana");
-    fill("Email", "ana@example.com");
+    fill("Name", "n".repeat(100));
+    fill("Email", `${"e".repeat(242)}@example.com`);
     fill("Company", "c".repeat(100));
     fill("Message", "m".repeat(5000));
     submit();
