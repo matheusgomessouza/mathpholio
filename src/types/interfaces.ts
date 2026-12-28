@@ -197,6 +197,7 @@ export interface HudContent {
   neon: string;
   warp: string;
   motion: string;
+  sound: string;
 }
 
 export interface CityApi {

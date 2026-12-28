@@ -1,12 +1,39 @@
 /**
  * @vitest-environment jsdom
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CityProvider, idleCityApi, useCity } from "@/context/CityContext";
 import { cityPalettes } from "@/variables/data";
 import { CityHudComponent } from "./CityHudComponent";
+
+const ambience = vi.hoisted(() => ({
+  setPlaying: vi.fn(),
+  dispose: vi.fn(),
+  fails: false,
+}));
+vi.mock("@/lib/sound/createAmbience", () => ({
+  createAmbience: () => {
+    if (ambience.fails) throw new Error("chunk failed");
+    return ambience;
+  },
+}));
+
+const contexts: FakeAudioContext[] = [];
+class FakeAudioContext {
+  resume = vi.fn(async () => {});
+  close = vi.fn(async () => {});
+  constructor() {
+    contexts.push(this);
+  }
+}
 
 const api = {
   ...idleCityApi,
@@ -38,6 +65,71 @@ describe("CityHudComponent", () => {
     cleanup();
     vi.unstubAllGlobals();
     Object.values(api).forEach((fn) => "mockReset" in fn && fn.mockReset());
+    ambience.setPlaying.mockReset();
+    ambience.dispose.mockReset();
+    ambience.fails = false;
+    contexts.length = 0;
+  });
+
+  it("closes the context and turns the button off when the engine fails to load", async () => {
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    ambience.fails = true;
+    setup();
+    fireEvent.click(button("Sound"));
+    fireEvent.click(button("Sound"));
+    fireEvent.click(button("Sound"));
+    await waitFor(() => expect(contexts[0].close).toHaveBeenCalledTimes(1));
+    expect(button("Sound").getAttribute("aria-pressed")).toBe("false");
+    ambience.fails = false;
+    fireEvent.click(button("Sound"));
+    expect(contexts).toHaveLength(2);
+    await waitFor(() =>
+      expect(ambience.setPlaying).toHaveBeenLastCalledWith(true)
+    );
+  });
+
+  it("turns the sound on and off with aria-pressed", async () => {
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    setup();
+    expect(button("Sound").getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(button("Sound"));
+    expect(button("Sound").getAttribute("aria-pressed")).toBe("true");
+    await waitFor(() =>
+      expect(ambience.setPlaying).toHaveBeenLastCalledWith(true)
+    );
+    fireEvent.click(button("Sound"));
+    expect(button("Sound").getAttribute("aria-pressed")).toBe("false");
+    await waitFor(() =>
+      expect(ambience.setPlaying).toHaveBeenLastCalledWith(false)
+    );
+  });
+
+  it("keeps the last choice when the user clicks twice before the engine loads", async () => {
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    setup();
+    fireEvent.click(button("Sound"));
+    fireEvent.click(button("Sound"));
+    await waitFor(() => expect(ambience.setPlaying).toHaveBeenCalledTimes(2));
+    expect(ambience.setPlaying).not.toHaveBeenCalledWith(true);
+    expect(button("Sound").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("leaves the sound off when the browser has no Web Audio", async () => {
+    vi.stubGlobal("AudioContext", undefined);
+    setup();
+    fireEvent.click(button("Sound"));
+    expect(button("Sound").getAttribute("aria-pressed")).toBe("false");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(ambience.setPlaying).not.toHaveBeenCalled();
+  });
+
+  it("disposes the engine when the HUD unmounts", async () => {
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    setup();
+    fireEvent.click(button("Sound"));
+    await waitFor(() => expect(ambience.setPlaying).toHaveBeenCalled());
+    cleanup();
+    await waitFor(() => expect(ambience.dispose).toHaveBeenCalledTimes(1));
   });
 
   it("toggles rain and motion with aria-pressed", () => {
