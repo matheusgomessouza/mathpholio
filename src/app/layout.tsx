@@ -77,9 +77,6 @@ export default function RootLayout({
       lang="en"
       className={`${display.variable} ${sans.variable} ${mono.variable}`}
     >
-      <head>
-        <link rel="icon" href="/assets/favicon.ico" sizes="any" />
-      </head>
       <body>
         <Providers>{children}</Providers>
         <Analytics />
