@@ -714,6 +714,7 @@ export const hud: HudContent = {
   neon: "Neon",
   warp: "Warp",
   motion: "Motion",
+  sound: "Sound",
 };
 
 export const cityBillboard: CityBillboard = {
