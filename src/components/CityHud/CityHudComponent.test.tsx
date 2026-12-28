@@ -43,6 +43,7 @@ describe("CityHudComponent", () => {
   it("toggles rain and motion with aria-pressed", () => {
     setup();
     expect(button("Rain").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Motion").getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(button("Rain"));
     expect(button("Rain").getAttribute("aria-pressed")).toBe("false");
     expect(api.setRain).toHaveBeenLastCalledWith(false);
