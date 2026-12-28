@@ -111,12 +111,8 @@ let hidden = false;
 
 function setup() {
   const ctx = new FakeContext();
-  const channel = { play: vi.fn(async () => {}), pause: vi.fn() };
-  const ambience = createAmbience(ctx as unknown as AudioContext, {
-    channel,
-    random: () => 0.5,
-  });
-  return { ctx, channel, ambience };
+  const ambience = createAmbience(ctx as unknown as AudioContext, () => 0.5);
+  return { ctx, ambience };
 }
 
 function setHidden(value: boolean) {
@@ -177,7 +173,7 @@ describe("createAmbience", () => {
   });
 
   it("fades out over 1 s, then stops every source and suspends the context", () => {
-    const { ctx, channel, ambience } = setup();
+    const { ctx, ambience } = setup();
     ambience.setPlaying(true);
     ctx.currentTime = 2;
     ambience.setPlaying(false);
@@ -192,54 +188,21 @@ describe("createAmbience", () => {
     vi.advanceTimersByTime(1100);
     expect(saws(ctx)).toHaveLength(10);
     expect(ctx.suspend).not.toHaveBeenCalled();
-    expect(channel.pause).not.toHaveBeenCalled();
     vi.advanceTimersByTime(100);
     expect(sources(ctx).every((source) => source.stops > 0)).toBe(true);
     expect(fades(ctx).every((fade) => fade.disconnected)).toBe(true);
     expect(ctx.suspend).toHaveBeenCalledTimes(1);
-    expect(channel.pause).toHaveBeenCalledTimes(1);
   });
 
-  it("plays the media channel while the sound plays", () => {
-    const { channel, ambience } = setup();
-    ambience.setPlaying(true);
-    expect(channel.play).toHaveBeenCalledTimes(1);
-    expect(channel.pause).not.toHaveBeenCalled();
-  });
-
-  it("suspends the context and pauses the channel when turned off before any sound", () => {
-    const { ctx, channel, ambience } = setup();
+  it("suspends the context when turned off before any sound", () => {
+    const { ctx, ambience } = setup();
     ambience.setPlaying(false);
     expect(ctx.suspend).toHaveBeenCalledTimes(1);
-    expect(channel.pause).toHaveBeenCalledTimes(1);
-  });
-
-  it("ignores a play() that the browser rejects", async () => {
-    let plays = 0;
-    // A plain function: vi.fn() handles the promise it returns, which would hide the rejection.
-    const channel = {
-      play: () => {
-        plays += 1;
-        return Promise.reject(new Error("NotAllowedError"));
-      },
-      pause: () => undefined,
-    };
-    const ambience = createAmbience(
-      new FakeContext() as unknown as AudioContext,
-      {
-        channel,
-        random: () => 0.5,
-      }
-    );
-    ambience.setPlaying(true);
-    setHidden(true);
-    setHidden(false);
-    await vi.advanceTimersByTimeAsync(10);
-    expect(plays).toBe(2);
+    expect(saws(ctx)).toHaveLength(0);
   });
 
   it("keeps the context running when the sound comes back during the fade-out", () => {
-    const { ctx, channel, ambience } = setup();
+    const { ctx, ambience } = setup();
     ambience.setPlaying(true);
     ambience.setPlaying(false);
     ambience.setPlaying(false);
@@ -247,32 +210,27 @@ describe("createAmbience", () => {
     vi.advanceTimersByTime(1200);
     expect(fades(ctx)).toHaveLength(4);
     expect(ctx.suspend).not.toHaveBeenCalled();
-    expect(channel.pause).not.toHaveBeenCalled();
   });
 
   it("pauses while the tab is hidden and resumes when it returns", () => {
-    const { ctx, channel, ambience } = setup();
+    const { ctx, ambience } = setup();
     ambience.setPlaying(true);
     setHidden(true);
     expect(ctx.suspend).toHaveBeenCalledTimes(1);
-    expect(channel.pause).toHaveBeenCalledTimes(1);
     setHidden(false);
     expect(ctx.resume).toHaveBeenCalledTimes(2);
-    expect(channel.play).toHaveBeenCalledTimes(2);
     ambience.setPlaying(false);
     vi.advanceTimersByTime(1200);
     setHidden(true);
     setHidden(false);
     expect(ctx.resume).toHaveBeenCalledTimes(2);
-    expect(channel.play).toHaveBeenCalledTimes(2);
   });
 
   it("stops at once on dispose, closes the context and stops listening", () => {
-    const { ctx, channel, ambience } = setup();
+    const { ctx, ambience } = setup();
     ambience.setPlaying(true);
     ambience.dispose();
     expect(sources(ctx).every((source) => source.stops > 0)).toBe(true);
-    expect(channel.pause).toHaveBeenCalledTimes(1);
     expect(ctx.close).toHaveBeenCalledTimes(1);
     setHidden(true);
     expect(ctx.suspend).not.toHaveBeenCalled();
