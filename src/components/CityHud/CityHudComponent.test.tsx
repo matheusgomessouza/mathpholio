@@ -146,6 +146,18 @@ describe("CityHudComponent", () => {
     }
   });
 
+  it("pauses the media loop when the HUD unmounts before the engine fails to load", async () => {
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    setDevice(IPHONE, 5);
+    const { pause } = spyMedia();
+    ambience.fails = true;
+    setup();
+    fireEvent.click(button("Sound"));
+    cleanup();
+    await waitFor(() => expect(contexts[0].close).toHaveBeenCalledTimes(1));
+    expect(pause).toHaveBeenCalledTimes(1);
+  });
+
   it("plays no media loop on a desktop Mac", async () => {
     vi.stubGlobal("AudioContext", FakeAudioContext);
     setDevice(MAC, 0);

@@ -30,6 +30,7 @@ export function useAmbientSound() {
   useEffect(
     () => () => {
       wanted.current = false;
+      channel.current?.pause();
       const ctx = context.current;
       if (ambience.current) {
         void ambience.current.then(
