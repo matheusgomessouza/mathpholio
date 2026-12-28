@@ -1,0 +1,42 @@
+/* Ported from the #hud rules of docs/redesign/prototype.html. The footer padding from the same
+   media query lives in Contact.module.css. */
+.hud {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  font: 13px var(--font-mono), monospace;
+}
+.hud button {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  padding: 0 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.hud button[aria-pressed="false"] {
+  color: var(--mute);
+}
+.hud button:hover {
+  border-color: var(--a2);
+  color: var(--a2);
+}
+@media (max-width: 700px) {
+  .hud {
+    left: auto;
+    right: 12px;
+    bottom: 12px;
+    gap: 4px;
+    padding: 4px;
+    font-size: 12px;
+  }
+  .hud button {
+    padding: 0 9px;
+    min-height: 36px;
+  }
+}

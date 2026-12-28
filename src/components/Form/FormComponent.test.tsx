@@ -1,164 +1,108 @@
 /**
  * @vitest-environment jsdom
  */
-
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  cleanup,
+  fireEvent,
   render,
   screen,
-  fireEvent,
   waitFor,
-  cleanup,
 } from "@testing-library/react";
-import React from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CityProvider } from "@/context/CityContext";
 import { FormComponent } from "./FormComponent";
 
-const renderWithClient = (ui: React.ReactElement) => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
-  });
-  return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+const { sendForm } = vi.hoisted(() => ({ sendForm: vi.fn() }));
+vi.mock("@emailjs/browser", () => ({ default: { sendForm } }));
+
+function setup() {
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+      }
+    >
+      <CityProvider>
+        <FormComponent />
+      </CityProvider>
+    </QueryClientProvider>
   );
-};
-
-// Mock dependencies
-vi.mock("@/components/Form/FormField/FormFieldComponent", () => ({
-  FormFieldComponent: (props: any) => (
-    <div>
-      <input
-        data-testid={props.name}
-        placeholder={props.placeholder}
-        value={props.value || ""}
-        onChange={props.onChange || (() => {})}
-        {...props.register(props.name)}
-      />
-      {props.children}
-    </div>
-  ),
-}));
-
-vi.mock("@/components/Form/TextArea/TextAreaComponent", () => ({
-  TextAreaComponent: (props: any) => (
-    <div>
-      <textarea
-        data-testid={props.name}
-        placeholder={props.placeholder}
-        value={props.value || ""}
-        onChange={props.onChange || (() => {})}
-        {...props.register(props.name)}
-      />
-      {props.children}
-    </div>
-  ),
-}));
-
-vi.mock("@/types/interfaces", () => ({
-  // Minimal mock for ContactFormProps
-  ContactFormProps: {},
-}));
-
-vi.mock("@/components/Form/types/types", () => ({
-  ContactSchema: {},
-}));
-
-vi.mock("@hookform/resolvers/zod", () => ({
-  // Always validate successfully
-  zodResolver: () => (values: any) => ({ values, errors: {} }),
-}));
-
-const sendFormMock = vi.fn();
-
-// Also mock emailjs/browser in case that's the import
-vi.mock("emailjs/browser", () => ({
-  default: {
-    sendForm: sendFormMock,
-  },
-}));
-
-const OLD_ENV = { ...process.env };
+  const field = (name: string) => screen.getByLabelText(name, { exact: false });
+  const fill = (name: string, value: string) =>
+    fireEvent.change(field(name), { target: { value } });
+  const submit = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+  return { field, fill, submit };
+}
 
 describe("FormComponent", () => {
   beforeEach(() => {
-    Object.assign(process.env, {
-      NEXT_PUBLIC_EMAILJS_SERVICE_ID:
-        process.env?.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "test_service",
-      NEXT_PUBLIC_EMAILJS_TEMPLATE_ID:
-        process.env?.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "test_service",
-    });
+    vi.stubEnv("NEXT_PUBLIC_EMAILJS_SERVICE_ID", "service");
+    vi.stubEnv("NEXT_PUBLIC_EMAILJS_TEMPLATE_ID", "template");
+    vi.stubEnv("NEXT_PUBLIC_EMAILJS_PUBLIC_KEY", "key");
+    sendForm.mockReset();
   });
 
   afterEach(() => {
-    process.env = { ...OLD_ENV };
-    vi.clearAllMocks();
     cleanup();
+    vi.unstubAllEnvs();
   });
 
-  it("renders all form fields and submit button", () => {
-    renderWithClient(<FormComponent />);
-    expect(screen.getByTestId("name")).not.toBeNull();
-    expect(screen.getByTestId("email")).not.toBeNull();
-    expect(screen.getByTestId("message")).not.toBeNull();
-    expect(
-      screen.getByRole("button", { name: /send message/i })
-    ).not.toBeNull();
+  it("sums up the invalid fields in one line and focuses the first", async () => {
+    const { field, submit } = setup();
+    submit();
+    const alert = screen.getByRole("alert");
+    await waitFor(() =>
+      expect(alert.textContent).toBe("Name, Email, Message need a valid value.")
+    );
+    expect(document.activeElement).toBe(field("Name"));
+    expect(field("Name").getAttribute("aria-invalid")).toBe("true");
+    expect(field("Company").getAttribute("aria-invalid")).toBe("false");
+    expect(sendForm).not.toHaveBeenCalled();
   });
 
-  it("shows loading state when submitting", async () => {
-    // Use a promise that we control to simulate the API call
-    let resolveEmailJS: (value: unknown) => void = () => {};
-    const emailJSPromise = new Promise((resolve) => {
-      resolveEmailJS = resolve;
-    });
-
-    sendFormMock.mockReturnValue(emailJSPromise);
-
-    renderWithClient(<FormComponent />);
-
-    // Fill out the form
-    fireEvent.input(screen.getByTestId("name"), {
-      target: { value: "John" },
-    });
-    fireEvent.input(screen.getByTestId("email"), {
-      target: { value: "john@example.com" },
-    });
-    fireEvent.input(screen.getByTestId("message"), {
-      target: { value: "Hello" },
-    });
-
-    // Submit the form
-    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
-
-    // Verify loading state is shown
-    await waitFor(() => {
-      expect(screen.getByText("Sending")).not.toBeNull();
-    });
-
-    // Verify loading state is removed
-    // Resolve the promise to complete the submission
-    resolveEmailJS({ status: 200 }); // Add proper success response
+  it("uses the singular for one invalid field and needs 10 message characters", async () => {
+    const { fill, submit } = setup();
+    fill("Name", "Ana");
+    fill("Email", "ana@example.com");
+    fill("Message", "too short");
+    submit();
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Message needs a valid value."
+      )
+    );
   });
 
-  it("does not call emailjs if env vars are missing", async () => {
-    process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID = "";
-    renderWithClient(<FormComponent />);
-    fireEvent.input(screen.getByTestId("name"), {
-      target: { value: "John" },
-    });
-    fireEvent.input(screen.getByTestId("email"), {
-      target: { value: "john@example.com" },
-    });
-    fireEvent.input(screen.getByTestId("message"), {
-      target: { value: "Hello" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
-    await waitFor(() => {
-      expect(sendFormMock).not.toHaveBeenCalled();
-    });
+  it("sends every field, then resets the form", async () => {
+    sendForm.mockResolvedValue({ status: 200 });
+    const { field, fill, submit } = setup();
+    fill("Name", "Ana");
+    fill("Email", "ana@example.com");
+    fill("Company", "Acme");
+    fill("What's it about?", "A freelance project");
+    fill("Message", "Let us build something.");
+    submit();
+    await screen.findByText("Message sent.");
+    const form = sendForm.mock.calls[0][2] as HTMLFormElement;
+    expect(form.tagName).toBe("FORM");
+    expect(sendForm.mock.calls[0].slice(0, 2)).toEqual(["service", "template"]);
+    expect((field("Name") as HTMLInputElement).value).toBe("");
+    expect(screen.getByRole("alert").textContent).toBe("");
+  });
+
+  it("reports a failed send", async () => {
+    sendForm.mockRejectedValue(new Error("down"));
+    const { fill, submit } = setup();
+    fill("Name", "Ana");
+    fill("Email", "ana@example.com");
+    fill("Message", "Let us build something.");
+    submit();
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Error on sending message, please try again."
+      )
+    );
   });
 });

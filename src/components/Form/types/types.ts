@@ -1,11 +1,11 @@
-import { z, ZodType } from "zod";
-import * as interfaces from "@/types/interfaces";
+import { z } from "zod";
+import { contact } from "@/variables/data";
 
-export const ContactSchema: ZodType<interfaces.ContactFormProps> = z.object({
-  name: z.string().min(1, { message: "Required field" }),
-  email: z
-    .string()
-    .min(1, { message: "Required field" })
-    .email({ message: "Invalid email address" }),
-  message: z.string().min(1, { message: "Required field" }),
+// Same rules as the prototype's required, type="email" and minlength="10" fields.
+export const ContactSchema = z.object({
+  name: z.string().trim().min(1),
+  email: z.string().trim().email(),
+  company: z.string(),
+  topic: z.string().refine((topic) => contact.topics.includes(topic)),
+  message: z.string().trim().min(10),
 });

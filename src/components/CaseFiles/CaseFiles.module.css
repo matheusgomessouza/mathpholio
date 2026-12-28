@@ -1,0 +1,251 @@
+/* Ported from the case file <style> block of docs/redesign/prototype.html, selector for selector:
+   the cascade depends on it (.card .holo outranks .map, so the featured map is 260px high).
+   .cc repeats .panel because it overrides the panel border colour. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+@media (max-width: 800px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.card {
+  position: relative;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, border-color 0.3s;
+  overflow: hidden;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 22px) 0,
+    100% 22px,
+    100% 100%,
+    22px 100%,
+    0 calc(100% - 22px)
+  );
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 0%),
+    rgba(46, 242, 255, 0.18),
+    transparent 55%
+  );
+  pointer-events: none;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 40%;
+  top: -40%;
+  background: linear-gradient(
+    transparent,
+    rgba(255, 46, 136, 0.16),
+    transparent
+  );
+  pointer-events: none;
+}
+.card:hover {
+  border-color: var(--a2);
+}
+.card:hover::after {
+  animation: scan 1.2s ease-out;
+}
+@keyframes scan {
+  to {
+    top: 110%;
+  }
+}
+.card .id {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mute);
+  font-size: 14px;
+}
+.card .id b {
+  color: var(--a3);
+  font-weight: 600;
+}
+.card h3 {
+  font-size: 30px;
+}
+.card .holo {
+  height: 150px;
+  border: 1px dashed var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  font-size: 14px;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(46, 242, 255, 0.05) 0 2px,
+    transparent 2px 6px
+  );
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tags span {
+  font-size: 14px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.card.feature {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+.card.feature h3 {
+  font-size: clamp(32px, 4vw, 46px);
+}
+.card.feature .holo {
+  height: 260px;
+}
+.envs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 80%;
+}
+.envs div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--ink);
+}
+.envs span {
+  display: block;
+  height: 8px;
+  background: var(--a2);
+  box-shadow: 0 0 12px var(--a2);
+  transform-origin: left;
+  animation: fill 2.4s ease-out;
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.tenants {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  place-items: stretch;
+}
+.tenants div {
+  border: 1px solid var(--a2);
+  box-shadow: inset 0 0 18px rgba(46, 242, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+}
+.tenants b {
+  font: 600 18px var(--font-display), sans-serif;
+  color: var(--ink);
+}
+.tenants span {
+  font-size: 13px;
+  color: var(--mute);
+}
+.card a:not(:global(.btn)) {
+  font-weight: 600;
+  padding: 10px 0;
+  margin-top: auto;
+}
+.cc:global(.panel) {
+  border-color: rgba(46, 242, 255, 0.45);
+  box-shadow: 0 0 40px rgba(255, 46, 136, 0.12);
+}
+/* In the prototype .card:hover outranks .cc; the .panel bump above needs this to keep that. */
+.cc:global(.panel):hover {
+  border-color: var(--a2);
+}
+.map {
+  height: 340px;
+  padding: 0;
+  color: var(--a2);
+  overflow: hidden;
+}
+.map svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pins circle {
+  fill: var(--a1);
+  filter: drop-shadow(0 0 6px var(--a1));
+}
+.rings circle {
+  stroke: var(--a1);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 2.4s ease-out infinite;
+}
+.rings circle:nth-child(2) {
+  animation-delay: 0.5s;
+}
+.rings circle:nth-child(3) {
+  animation-delay: 1s;
+}
+.rings circle:nth-child(4) {
+  animation-delay: 1.5s;
+}
+.rings circle:nth-child(5) {
+  animation-delay: 1.9s;
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(4.5);
+    opacity: 0;
+  }
+}
+.surfaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.surfaces button {
+  font: 600 15px var(--font-display), sans-serif;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--line);
+  padding: 0 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.surfaces button[aria-pressed="true"] {
+  border-color: var(--a2);
+  color: var(--a2);
+  box-shadow: inset 0 0 12px rgba(46, 242, 255, 0.15);
+}
+.surf {
+  color: var(--mute);
+  min-height: 3.2em;
+}
+@media (max-width: 800px) {
+  .card.feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

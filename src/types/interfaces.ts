@@ -1,193 +1,218 @@
-import React from "react";
-import { FieldError, UseFormRegister } from "react-hook-form";
-
-export interface MenuProps {
-  id: string;
-  title: string;
-  link: string;
-}
-
-export interface TechSkillsProps {
-  icon: string;
-  title: string;
-  description: string;
-}
-
-export interface ServicesProps {
-  id: string;
-  title: string;
-  icon: string;
-  description: string;
-}
-
-// export interface ReorderProps {
-//   data: Array<TechSkillsProps>;
-// }
-
-export interface ButtonComponentProps {
+export interface LinkItem {
   label: string;
-  link?: string;
-  ariaLabel: string;
-  isMobile?: boolean;
-  children?: React.ReactElement;
+  href: string;
 }
 
-export interface ExperienceDescriptionComponentProps {
-  jobTitle: string;
-  company: string;
-  locality: string;
-  period: string;
-  children: React.ReactNode;
+/** Text with emphasised runs, e.g. the hero lede's <b> segments. */
+export type RichText = Array<string | { strong: string }>;
+
+export type Tone = "c" | "w" | "e";
+
+/** One terminal line: plain text, coloured runs (`c`, `w`, `e` classes) or a link. */
+export type TermLine = Array<
+  string | { text: string; tone: Tone } | { text: string; href: string }
+>;
+
+export interface HeaderContent {
+  logo: string;
+  navLabel: string;
+  nav: Array<LinkItem>;
 }
 
-export interface GithubReposProps {
-  id: number;
+export interface BootLine {
+  text: string;
+  ok?: string;
+}
+
+export interface BootContent {
+  skip: string;
+  lines: Array<BootLine>;
+}
+
+export interface HeroContent {
+  status: string;
   name: string;
-  html_url: string;
-  description: string | null;
-  created_at: string;
-  updated_at: string;
-  homepage?: string | null;
-  license?: {
-    key: string;
-    name: string;
-    spdx_id: string;
-    url: string;
-    node_id: string;
-  } | null;
-  topics: Array<string>;
-  language?: any;
+  lede: RichText;
+  ctas: Array<LinkItem & { ghost?: boolean }>;
+  kana: string;
+  scrollCue: string;
 }
 
-export interface GithubReposResponseProps {
-  allow_forking: boolean;
-  archive_url: string;
-  archived: boolean;
-  assignees_url: string;
-  blobs_url: string;
-  branches_url: string;
-  clone_url: string;
-  collaborators_url: string;
-  comments_url: string;
-  commits_url: string;
-  compare_url: string;
-  contents_url: string;
-  contributors_url: string;
-  created_at: string;
-  default_branch: string;
-  deployments_url: string;
-  description: string | null;
-  disabled: boolean;
-  downloads_url: string;
-  events_url: string;
-  fork: boolean;
-  forks: number;
-  forks_count: number;
-  forks_url: string;
-  full_name: string;
-  git_commits_url: string;
-  git_refs_url: string;
-  git_tags_url: string;
-  git_url: string;
-  has_discussions: boolean;
-  has_downloads: boolean;
-  has_issues: boolean;
-  has_pages: boolean;
-  has_projects: boolean;
-  has_wiki: boolean;
-  homepage: string | null;
-  hooks_url: string;
-  html_url: string;
-  id: number;
-  is_template: boolean;
-  issue_comment_url: string;
-  issue_events_url: string;
-  issues_url: string;
-  keys_url: string;
-  labels_url: string;
-  language: string | Array<string> | null;
-  languages_url: string;
-  license: {
-    key: string;
-    name: string;
-    spdx_id: string;
-    url: string;
-    node_id: string;
-  } | null;
-  merges_url: string;
-  milestones_url: string;
-  mirror_url: string | null;
+export interface SectionHead {
+  title: string;
+  lead: string;
+}
+
+export interface Tenant {
   name: string;
-  node_id: string;
-  notifications_url: string;
-  open_issues: number;
-  open_issues_count: number;
-  owner: {
-    login: string;
-    id: number;
-    node_id: string;
-    avatar_url: string;
-    gravatar_id: string;
-    events_url: string;
-    followers_url: string;
-    following_url: string;
-    gists_url: string;
-    html_url: string;
-    organizations_url: string;
-    received_events_url: string;
-    repos_url: string;
-    site_admin: boolean;
-    starred_url: string;
-    subscriptions_url: string;
-    type: string;
-    url: string;
+  roles: string;
+}
+
+export interface Envelope {
+  name: string;
+  share: string;
+  width: string;
+  accent: "a1" | "a2" | "a3";
+}
+
+export type ProjectVisual =
+  | { kind: "map"; label: string }
+  | { kind: "tenants"; label: string; tenants: Array<Tenant> }
+  | { kind: "envelopes"; label: string; envelopes: Array<Envelope> };
+
+export interface ProjectSurfaces {
+  label: string;
+  tabs: Array<{ label: string; text: string }>;
+}
+
+export interface Project {
+  file: string;
+  badge: string;
+  title: string;
+  description: string;
+  tags: Array<string>;
+  link: LinkItem;
+  visual: ProjectVisual;
+  featured?: boolean;
+  surfaces?: ProjectSurfaces;
+}
+
+export interface Stat {
+  value: string;
+  label: string;
+}
+
+export type JobTag =
+  | "frontend"
+  | "mobile"
+  | "backend"
+  | "architecture"
+  | "leadership";
+
+export interface Job {
+  co: string;
+  role: string;
+  when: string;
+  where: string;
+  about: string;
+  head: string;
+  pts: Array<string>;
+  signals: Array<string>;
+  stack: Array<string>;
+  tags: Array<JobTag>;
+  now?: boolean;
+  early?: boolean;
+}
+
+export interface CareerContent {
+  head: SectionHead;
+  filtersLabel: string;
+  filtersIntro: string;
+  filters: Array<{ key: "all" | JobTag; label: string }>;
+  earlierTitle: string;
+}
+
+export interface StackTool {
+  name: string;
+  note: string;
+}
+
+export interface StackGroup {
+  name: string;
+  tools: Array<StackTool>;
+}
+
+export interface StackContent {
+  head: SectionHead;
+  hint: string;
+  toolsUnit: string;
+}
+
+export interface TerminalCommand {
+  name: string;
+  /** Shown in `help`; commands without one stay hidden. */
+  summary?: string;
+  /** Fixed reply; commands without one build their reply at run time. */
+  output?: TermLine;
+}
+
+export interface TerminalContent {
+  head: SectionHead;
+  user: string;
+  path: string;
+  hint: string;
+  inputLabel: string;
+  placeholder: string;
+  prompt: string;
+  welcome: TermLine;
+  helpTitle: string;
+  quick: Array<string>;
+  rainOn: string;
+  rainOff: string;
+  palettePrefix: string;
+  unknownPrefix: string;
+  unknownSuffix: string;
+}
+
+export interface ContactContent {
+  title: string;
+  lead: string;
+  email: string;
+  links: Array<LinkItem>;
+  linkMark: string;
+  fields: {
+    name: string;
+    email: string;
+    company: string;
+    optional: string;
+    topic: string;
+    message: string;
   };
-  permissions: {
-    admin: boolean;
-    maintain: boolean;
-    push: boolean;
-    triage: boolean;
-    pull: boolean;
-  };
-  private: boolean;
-  pulls_url: string;
-  pushed_at: string;
-  releases_url: string;
-  size: number;
-  ssh_url: string;
-  stargazers_count: number;
-  stargazers_url: string;
-  statuses_url: string;
-  subscribers_url: string;
-  subscription_url: string;
-  svn_url: string;
-  tags_url: string;
-  teams_url: string;
   topics: Array<string>;
-  trees_url: string;
-  updated_at: string;
-  url: string;
-  visibility: string;
-  watchers: number;
-  watchers_count: number;
-  web_commit_signoff_required: boolean;
+  submit: string;
+  sending: string;
+  sent: string;
+  failed: string;
+  needsOne: string;
+  needsMany: string;
+  fine: Array<string>;
+}
+
+export interface CityPalette {
+  name: string;
+  a1: string;
+  a2: string;
+  a3: string;
+  fog: number;
+}
+
+export interface CityBillboard {
+  title: string;
+  subtitle: string;
+}
+
+export interface HudContent {
+  label: string;
+  rain: string;
+  neon: string;
+  warp: string;
+  motion: string;
+}
+
+export interface CityApi {
+  pulse: () => void;
+  flash: () => void;
+  warp: () => void;
+  setPalette: (index: number) => void;
+  setRain: (on: boolean) => void;
+  setMotion: (on: boolean) => void;
+  dispose: () => void;
 }
 
 export type ContactFormProps = {
   name: string;
   email: string;
+  company: string;
+  topic: string;
   message: string;
 };
-
-type ValidFieldNames = "name" | "email" | "message";
-
-export type FormFieldProps = {
-  type?: string;
-  placeholder: string;
-  name: ValidFieldNames;
-  register: UseFormRegister<ContactFormProps>;
-  error: FieldError | undefined;
-  valueAsNumber?: boolean;
-};
-
-export type QuestionsProps = { title: string; information: string };

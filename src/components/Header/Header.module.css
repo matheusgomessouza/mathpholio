@@ -1,0 +1,71 @@
+/* Ported from the header <style> block of docs/redesign/prototype.html. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(7, 5, 26, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.header :global(.wrap) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.logo {
+  font: 700 22px var(--font-display), sans-serif;
+  color: var(--ink);
+  text-decoration: none;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.logo i {
+  width: 12px;
+  height: 12px;
+  background: var(--a1);
+  box-shadow: 0 0 14px var(--a1);
+  transform: rotate(45deg);
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font: 600 16px var(--font-display), sans-serif;
+  padding: 10px 0;
+  display: inline-block;
+  min-width: 4ch;
+}
+.nav a:hover {
+  color: var(--a2);
+  text-shadow: 0 0 10px var(--a2);
+}
+@media (max-width: 700px) {
+  .header :global(.wrap) {
+    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding-top: 10px;
+    padding-bottom: 4px;
+  }
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    gap: 20px;
+    scrollbar-width: none;
+  }
+  .nav a {
+    flex: none;
+  }
+}

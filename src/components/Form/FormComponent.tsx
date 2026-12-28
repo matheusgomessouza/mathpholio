@@ -1,108 +1,140 @@
 "use client";
 
-import { useRef } from "react";
-import { RiLoginCircleFill } from "react-icons/ri";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useId, useRef } from "react";
+import { FieldErrors, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import * as interfaces from "@/types/interfaces";
 import { ContactSchema } from "@/components/Form/types/types";
-import { FormFieldComponent } from "./FormField/FormFieldComponent";
-import { TextAreaComponent } from "./TextArea/TextAreaComponent";
+import { useCity } from "@/context/CityContext";
 import { useSendEmail } from "@/hooks/queries/useSendEmail";
+import type { ContactFormProps } from "@/types/interfaces";
+import { contact } from "@/variables/data";
+import styles from "./Form.module.css";
+
+const required = ["name", "email", "message"] as const;
+
+function summary(errors: FieldErrors<ContactFormProps>) {
+  const labels = required
+    .filter((field) => errors[field])
+    .map((field) => contact.fields[field]);
+  if (!labels.length) return "";
+  const verb = labels.length > 1 ? contact.needsMany : contact.needsOne;
+  return labels.join(", ") + verb;
+}
 
 export function FormComponent() {
-  const form = useRef<HTMLFormElement>(null);
+  const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const city = useCity();
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
-  } = useForm<interfaces.ContactFormProps>({
+    formState: { errors, isSubmitted },
+  } = useForm<ContactFormProps>({
     resolver: zodResolver(ContactSchema),
+    reValidateMode: "onSubmit",
+    defaultValues: {
+      name: "",
+      email: "",
+      company: "",
+      topic: contact.topics[0],
+      message: "",
+    },
   });
 
   const {
     mutate: sendEmail,
-    isPending: loading,
-    isError: error,
-    isSuccess: success,
-  } = useSendEmail(() => reset());
+    isPending,
+    isError,
+    isSuccess,
+  } = useSendEmail(() => {
+    reset();
+    city.api.pulse();
+    city.api.flash();
+  });
 
-  const onSubmit: SubmitHandler<interfaces.ContactFormProps> = () => {
-    sendEmail(form.current);
+  const onSubmit: SubmitHandler<ContactFormProps> = () => {
+    sendEmail(formRef.current);
   };
+
+  const invalid = (field: keyof ContactFormProps) =>
+    isSubmitted ? Boolean(errors[field]) : undefined;
+
+  const message = summary(errors) || (isError ? contact.failed : "");
 
   return (
     <form
+      ref={formRef}
+      className={styles.form}
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-4"
-      ref={form}
+      noValidate
     >
-      <FormFieldComponent
-        type="text"
-        name="name"
-        placeholder="Your name"
-        register={register}
-        error={errors.name}
-      />
-
-      <FormFieldComponent
-        type="email"
-        placeholder="Your email"
-        name="email"
-        register={register}
-        error={errors.email}
-      />
-
-      <TextAreaComponent
-        name="message"
-        placeholder="Your message"
-        register={register}
-        error={errors.message}
-      />
-      {error && (
-        <span className="font-sans font-bold text-red-500">
-          Error on sending message, please try again.
-        </span>
-      )}
-      {success && (
-        <span className="font-sans font-bold text-green-500">
-          Message sent.
-        </span>
-      )}
-
-      <button
-        type="submit"
-        className="ml-auto inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-70"
-        disabled={loading}
-      >
-        {loading ? (
-          <>
-            <p className="font-alt">Sending</p>
-            <svg
-              width="100"
-              height="100"
-              className="h-5 w-5 animate-spin rounded-full border-2 border-dotted border-white"
-            >
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                stroke="white"
-                strokeWidth="4"
-                fill="transparent"
-              />
-            </svg>
-          </>
-        ) : (
-          <>
-            <p className="font-alt">Send message</p>
-            <RiLoginCircleFill size={24} />
-          </>
-        )}
+      <div className={styles.row}>
+        <p className={styles.field}>
+          <label htmlFor={`${id}name`}>{contact.fields.name}</label>
+          <input
+            id={`${id}name`}
+            required
+            autoComplete="name"
+            aria-invalid={invalid("name")}
+            {...register("name")}
+          />
+        </p>
+        <p className={styles.field}>
+          <label htmlFor={`${id}email`}>{contact.fields.email}</label>
+          <input
+            id={`${id}email`}
+            type="email"
+            required
+            autoComplete="email"
+            aria-invalid={invalid("email")}
+            {...register("email")}
+          />
+        </p>
+      </div>
+      <p className={styles.field}>
+        <label htmlFor={`${id}company`}>
+          {contact.fields.company} <small>{contact.fields.optional}</small>
+        </label>
+        <input
+          id={`${id}company`}
+          autoComplete="organization"
+          aria-invalid={invalid("company")}
+          {...register("company")}
+        />
+      </p>
+      <p className={styles.field}>
+        <label htmlFor={`${id}topic`}>{contact.fields.topic}</label>
+        <select id={`${id}topic`} {...register("topic")}>
+          {contact.topics.map((topic) => (
+            <option key={topic}>{topic}</option>
+          ))}
+        </select>
+      </p>
+      <p className={styles.field}>
+        <label htmlFor={`${id}message`}>{contact.fields.message}</label>
+        <textarea
+          id={`${id}message`}
+          rows={5}
+          required
+          minLength={10}
+          aria-invalid={invalid("message")}
+          {...register("message")}
+        />
+      </p>
+      <p className={styles.err} role="alert">
+        {message}
+      </p>
+      <button className="btn" type="submit" disabled={isPending}>
+        {isPending ? contact.sending : contact.submit}
       </button>
+      {isSuccess && (
+        <div className={styles.done} role="status">
+          <p>{contact.sent}</p>
+        </div>
+      )}
     </form>
   );
 }
