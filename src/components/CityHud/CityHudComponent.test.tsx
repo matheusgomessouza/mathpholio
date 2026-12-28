@@ -14,14 +14,25 @@ import { CityProvider, idleCityApi, useCity } from "@/context/CityContext";
 import { cityPalettes } from "@/variables/data";
 import { CityHudComponent } from "./CityHudComponent";
 
-const ambience = vi.hoisted(() => ({ setPlaying: vi.fn(), dispose: vi.fn() }));
+const ambience = vi.hoisted(() => ({
+  setPlaying: vi.fn(),
+  dispose: vi.fn(),
+  fails: false,
+}));
 vi.mock("@/lib/sound/createAmbience", () => ({
-  createAmbience: () => ambience,
+  createAmbience: () => {
+    if (ambience.fails) throw new Error("chunk failed");
+    return ambience;
+  },
 }));
 
+const contexts: FakeAudioContext[] = [];
 class FakeAudioContext {
   resume = vi.fn(async () => {});
   close = vi.fn(async () => {});
+  constructor() {
+    contexts.push(this);
+  }
 }
 
 const api = {
@@ -56,6 +67,25 @@ describe("CityHudComponent", () => {
     Object.values(api).forEach((fn) => "mockReset" in fn && fn.mockReset());
     ambience.setPlaying.mockReset();
     ambience.dispose.mockReset();
+    ambience.fails = false;
+    contexts.length = 0;
+  });
+
+  it("closes the context and turns the button off when the engine fails to load", async () => {
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    ambience.fails = true;
+    setup();
+    fireEvent.click(button("Sound"));
+    fireEvent.click(button("Sound"));
+    fireEvent.click(button("Sound"));
+    await waitFor(() => expect(contexts[0].close).toHaveBeenCalledTimes(1));
+    expect(button("Sound").getAttribute("aria-pressed")).toBe("false");
+    ambience.fails = false;
+    fireEvent.click(button("Sound"));
+    expect(contexts).toHaveLength(2);
+    await waitFor(() =>
+      expect(ambience.setPlaying).toHaveBeenLastCalledWith(true)
+    );
   });
 
   it("turns the sound on and off with aria-pressed", async () => {

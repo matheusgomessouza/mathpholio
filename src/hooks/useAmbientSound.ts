@@ -52,9 +52,12 @@ export function useAmbientSound() {
     ambience.current.then(
       (a) => a.setPlaying(wanted.current),
       () => {
+        if (context.current !== ctx) return;
         ambience.current = null;
+        context.current = null;
         wanted.current = false;
         setOn(false);
+        void ctx.close();
       }
     );
   }, []);
