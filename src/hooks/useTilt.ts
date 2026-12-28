@@ -2,7 +2,7 @@ import { PointerEvent, RefObject } from "react";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 /** The prototype's card tilt and glare. Touch and reduced motion get neither. */
-export function useTilt<T extends HTMLElement>(ref: RefObject<T>) {
+export function useTilt<T extends HTMLElement>(ref: RefObject<T | null>) {
   const reduce = usePrefersReducedMotion();
 
   function onPointerMove(event: PointerEvent<T>) {

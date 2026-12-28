@@ -9,7 +9,7 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
  * element always ends on its original text. `onView` runs it once when 60% of the element is visible.
  */
 export function useScramble<T extends HTMLElement>(
-  ref: RefObject<T>,
+  ref: RefObject<T | null>,
   { onView = false }: { onView?: boolean } = {}
 ) {
   const reduce = usePrefersReducedMotion();
