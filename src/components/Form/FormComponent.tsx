@@ -4,17 +4,18 @@ import { useId, useRef } from "react";
 import { FieldErrors, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { ContactSchema } from "@/components/Form/types/types";
+import { ContactSchema, FIELD_MAX } from "@/components/Form/types/types";
 import { useCity } from "@/context/CityContext";
 import { useSendEmail } from "@/hooks/queries/useSendEmail";
 import type { ContactFormProps } from "@/types/interfaces";
 import { contact } from "@/variables/data";
 import styles from "./Form.module.css";
 
-const required = ["name", "email", "message"] as const;
+// Company is optional, but a value over FIELD_MAX.company still blocks the submit, so it must be named too.
+const summed = ["name", "email", "company", "message"] as const;
 
 function summary(errors: FieldErrors<ContactFormProps>) {
-  const labels = required
+  const labels = summed
     .filter((field) => errors[field])
     .map((field) => contact.fields[field]);
   if (!labels.length) return "";
@@ -77,6 +78,7 @@ export function FormComponent() {
           <input
             id={`${id}name`}
             required
+            maxLength={FIELD_MAX.name}
             autoComplete="name"
             aria-invalid={invalid("name")}
             {...register("name")}
@@ -88,6 +90,7 @@ export function FormComponent() {
             id={`${id}email`}
             type="email"
             required
+            maxLength={FIELD_MAX.email}
             autoComplete="email"
             aria-invalid={invalid("email")}
             {...register("email")}
@@ -100,6 +103,7 @@ export function FormComponent() {
         </label>
         <input
           id={`${id}company`}
+          maxLength={FIELD_MAX.company}
           autoComplete="organization"
           aria-invalid={invalid("company")}
           {...register("company")}
@@ -120,6 +124,7 @@ export function FormComponent() {
           rows={5}
           required
           minLength={10}
+          maxLength={FIELD_MAX.message}
           aria-invalid={invalid("message")}
           {...register("message")}
         />
