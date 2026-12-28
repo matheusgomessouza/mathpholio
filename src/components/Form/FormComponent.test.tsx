@@ -75,6 +75,42 @@ describe("FormComponent", () => {
     );
   });
 
+  it("caps every text field in the browser", () => {
+    const { field } = setup();
+    const caps = ["Name", "Email", "Company", "Message"].map((name) =>
+      field(name).getAttribute("maxlength")
+    );
+    expect(caps).toEqual(["100", "254", "100", "5000"]);
+  });
+
+  it("refuses a company or message one character over the cap and names both", async () => {
+    const { field, fill, submit } = setup();
+    fill("Name", "Ana");
+    fill("Email", "ana@example.com");
+    fill("Company", "c".repeat(101));
+    fill("Message", "m".repeat(5001));
+    submit();
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Company, Message need a valid value."
+      )
+    );
+    expect(field("Company").getAttribute("aria-invalid")).toBe("true");
+    expect(sendForm).not.toHaveBeenCalled();
+  });
+
+  it("sends a company and a message at the exact cap", async () => {
+    sendForm.mockResolvedValue({ status: 200 });
+    const { fill, submit } = setup();
+    fill("Name", "Ana");
+    fill("Email", "ana@example.com");
+    fill("Company", "c".repeat(100));
+    fill("Message", "m".repeat(5000));
+    submit();
+    await screen.findByText("Message sent.");
+    expect(sendForm).toHaveBeenCalledTimes(1);
+  });
+
   it("sends every field, then resets the form", async () => {
     sendForm.mockResolvedValue({ status: 200 });
     const { field, fill, submit } = setup();
