@@ -33,7 +33,7 @@
     ".next/types/**/*.ts",
     "swiper.d.ts",
     "src/global.d.ts",
-    "next.config.cjs"
+    "next.config.mjs"
   ],
   "exclude": ["node_modules"]
 }

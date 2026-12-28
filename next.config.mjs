@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The fixed dev badge lands in the visual-diff shots. Build and runtime errors still show.
+  devIndicators: false,
   experimental: {
     optimizeCss: true,
   },
@@ -11,8 +13,6 @@ const nextConfig = {
   },
   // Enable compression
   compress: true,
-  // Optimize fonts
-  optimizeFonts: true,
 };
 
-module.exports = nextConfig;
+export default nextConfig;
