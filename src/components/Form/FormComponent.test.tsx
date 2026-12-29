@@ -75,6 +75,20 @@ describe("FormComponent", () => {
     );
   });
 
+  it("trims the name and the message before it checks them", async () => {
+    const { fill, submit } = setup();
+    fill("Name", "   ");
+    fill("Email", "ana@example.com");
+    fill("Message", `     ${"m".repeat(9)}     `);
+    submit();
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Name, Message need a valid value."
+      )
+    );
+    expect(sendForm).not.toHaveBeenCalled();
+  });
+
   it("caps every text field in the browser", () => {
     const { field } = setup();
     const caps = ["Name", "Email", "Company", "Message"].map((name) =>
