@@ -4,8 +4,9 @@
   top: 0;
   z-index: 20;
   background: rgba(7, 5, 26, 0.78);
-  backdrop-filter: blur(12px);
+  /* Prefixed first: Turbopack's CSS minifier keeps only the last of the two, and Chrome ignores the prefixed one. */
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 .header :global(.wrap) {

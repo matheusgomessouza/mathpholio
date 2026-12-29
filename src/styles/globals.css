@@ -73,8 +73,9 @@ footer {
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  backdrop-filter: blur(10px);
+  /* Prefixed first: Turbopack's CSS minifier keeps only the last of the two, and Chrome ignores the prefixed one. */
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 @media (prefers-reduced-motion: reduce) {
   *,

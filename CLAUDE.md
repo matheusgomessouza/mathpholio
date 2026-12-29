@@ -1,6 +1,6 @@
 # Mathpholio
 
-Matheus Souza's portfolio site: Next.js 14 (app router), React 18, TypeScript, Tailwind, Vitest, deployed on Vercel.
+Matheus Souza's portfolio site: Next.js 16 (app router, Turbopack), React 19, TypeScript, Tailwind, Vitest, deployed on Vercel.
 
 ## Commands
 

@@ -7,7 +7,7 @@ Paste each prompt into its own Claude Code terminal. Start the lead first. Start
 ```
 You are the lead agent for the night city redesign. Read CLAUDE.md, docs/redesign/PLAN.md and docs/redesign/prototype.html.
 First, ask me the four questions in "Decisions to confirm before starting" and record my answers in docs/redesign/STATUS.md.
-Then run Phase 0 exactly as written. You own page.tsx, layout.tsx, globals.css, tailwind.config.js, src/variables/data.ts, src/types/interfaces.ts and package.json.
+Then run Phase 0 exactly as written. You own page.tsx, layout.tsx, globals.css, tailwind.config.cjs, src/variables/data.ts, src/types/interfaces.ts and package.json.
 When Phase 0 passes its gate, create the four worktrees, post "Phase 0 merged" in STATUS.md and tell each connected worker to start.
 After that, read STATUS.md whenever a worker or the reviewer messages you, apply requested changes to the files you own, and merge approved branches in the order D, C, B, A, rerunning the gate after each merge.
 ```
