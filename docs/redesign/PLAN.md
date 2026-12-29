@@ -22,9 +22,9 @@ The lead agent asks Matheus these four questions first and writes the answers in
   - `src/components/City/CityCanvasComponent.tsx` is loaded with `next/dynamic` and `ssr: false`. It mounts after first paint so the hero text stays the LCP element.
 - **Shared city state:** `src/context/CityContext.tsx` provides `{ palette, rain, motion, api }` plus setters. Sections call `useCity()` to pulse, flash or warp. The provider sets the `--a1`, `--a2` and `--a3` CSS variables on `<html>` when the palette changes.
 - **Content:** all copy lives in `src/variables/data.ts` as typed arrays: `jobs`, `projects`, `stackGroups`, `stats`, `terminalCommands`. Types go in `src/types/interfaces.ts`. Port the values from the prototype's script (`jobs`, `layers`, `surfText`).
-- **Styling:** Tailwind for layout and spacing. Each component may also have a `*.module.css` for the effects Tailwind can't express (glitch pseudo-elements, clip-path corners, scan line, map pings), so no two agents ever edit `globals.css` at the same time. The lead owns `globals.css` and `tailwind.config.js`.
+- **Styling:** Tailwind for layout and spacing. Each component may also have a `*.module.css` for the effects Tailwind can't express (glitch pseudo-elements, clip-path corners, scan line, map pings), so no two agents ever edit `globals.css` at the same time. The lead owns `globals.css` and `tailwind.config.cjs`.
 - **Fonts:** load Chakra Petch (500, 600, 700), IBM Plex Sans (400, 500, 600) and JetBrains Mono (400, 600) with `next/font/google` in `layout.tsx`. Map them to the existing `--font-display` and `--font-sans` variables, plus a new `--font-mono`.
-- **Palette:** colours in `tailwind.config.js` reference CSS variables, for example `accent1: "var(--a1)"`. Ground `#07051a`, ink `#ece9ff`, muted `#a9a4d6`.
+- **Palette:** colours in `tailwind.config.cjs` reference CSS variables, for example `accent1: "var(--a1)"`. Ground `#07051a`, ink `#ece9ff`, muted `#a9a4d6`.
 - **Motion and accessibility:** a `usePrefersReducedMotion()` hook. When it's true: no boot screen, no glitch, no scramble, no tilt, and the city renders one still frame. Everything interactive is a real `<button>` or `<a>` with visible focus.
 - **Contact form:** keep `react-hook-form`, `zod` and EmailJS (`useSendEmail`). Add `company` (optional) and `topic` (select) to `ContactSchema`, `ContactFormProps` and `ValidFieldNames`. Add matching `{{company}}` and `{{topic}}` variables to the EmailJS template, which Matheus does in the EmailJS dashboard. Unlike the prototype, the real site sends the email itself: success and error states come from the mutation.
 
@@ -82,7 +82,7 @@ npm run visual-diff -- --capture-only   # only screenshot the prototype, to look
                      └──────────────────┘
 ```
 
-- **Lead:** one Claude Code terminal in the main checkout. It runs Phase 0, merges each branch and owns `page.tsx`, `layout.tsx`, `globals.css`, `tailwind.config.js`, `data.ts`, `interfaces.ts` and `package.json`.
+- **Lead:** one Claude Code terminal in the main checkout. It runs Phase 0, merges each branch and owns `page.tsx`, `layout.tsx`, `globals.css`, `tailwind.config.cjs`, `data.ts`, `interfaces.ts` and `package.json`.
 - **Workers A to D:** one Claude Code terminal each, in its own git worktree and branch. Connect each one to the lead and to the reviewer.
 - **Reviewer:** Codex or a second Claude Code, connected to all four workers. It reviews each branch against the acceptance criteria below before the lead merges.
 - **Shared memory:** `docs/redesign/STATUS.md`. Every agent appends a line when it starts, finishes, gets blocked or asks for a change to a lead-owned file. Nobody rewrites another agent's lines.
