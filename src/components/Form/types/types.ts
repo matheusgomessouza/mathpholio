@@ -1,4 +1,5 @@
-import { z } from "zod";
+// zod/mini, not the classic "zod" API: classic zod 4 adds 17 kB to the home page bundle.
+import * as z from "zod/mini";
 import { contact } from "@/variables/data";
 
 // The form posts straight to EmailJS, so these caps are the only bound on what a visitor can send through it.
@@ -12,9 +13,11 @@ export const FIELD_MAX = {
 
 // Same rules as the prototype's required, type="email" and minlength="10" fields, plus the caps above.
 export const ContactSchema = z.object({
-  name: z.string().trim().min(1).max(FIELD_MAX.name),
-  email: z.string().trim().email().max(FIELD_MAX.email),
-  company: z.string().max(FIELD_MAX.company),
-  topic: z.string().refine((topic) => contact.topics.includes(topic)),
-  message: z.string().trim().min(10).max(FIELD_MAX.message),
+  name: z.string().check(z.trim(), z.minLength(1), z.maxLength(FIELD_MAX.name)),
+  email: z.string().check(z.trim(), z.email(), z.maxLength(FIELD_MAX.email)),
+  company: z.string().check(z.maxLength(FIELD_MAX.company)),
+  topic: z.string().check(z.refine((topic) => contact.topics.includes(topic))),
+  message: z
+    .string()
+    .check(z.trim(), z.minLength(10), z.maxLength(FIELD_MAX.message)),
 });
