@@ -7,6 +7,8 @@ const nextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // next dev listens on 0.0.0.0, and the dev MCP endpoint (/_next/mcp) has no authentication.
+    mcpServer: false,
   },
   // The fixed dev badge lands in the visual-diff shots. Build and runtime errors still show.
   devIndicators: false,
