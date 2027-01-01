@@ -41,14 +41,14 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.160.0",
     "@vitejs/plugin-react": "^4.7.0",
-    "@vitest/coverage-v8": "^3.2.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.4.14",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^4.2.1",
     "husky": "^9.0.11",
-    "jsdom": "^24.1.0",
+    "jsdom": "^29.1.1",
     "knip": "^5.64.1",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.66.1",
@@ -61,9 +61,9 @@
     "tailwindcss": "^3.3.2",
     "typescript": "^5.9.3",
     "vite": "^7.0.6",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "postcss": "$postcss"
+    "postcss": "^8.5.35"
   }
 }

@@ -23,7 +23,11 @@ class FakeRenderer {
 
 vi.mock("three", async (importOriginal) => ({
   ...(await importOriginal<typeof import("three")>()),
-  WebGLRenderer: vi.fn((...args: []) => new FakeRenderer(...args)),
+  // A function and not an arrow: since vitest 4, the code calls the mock with `new`. The function
+  // also reads FakeRenderer at call time, after this hoisted factory.
+  WebGLRenderer: vi.fn(function () {
+    return new FakeRenderer();
+  }),
 }));
 
 const fillText = vi.fn();
