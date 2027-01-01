@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { cleanup, render } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CityProvider, idleCityApi, useCity } from "@/context/CityContext";
 import type { CityApi } from "@/types/interfaces";
@@ -13,7 +14,10 @@ vi.mock("@/lib/city/createCity", () => ({ createCity }));
 
 let current: CityApi = idleCityApi;
 function Spy() {
-  current = useCity().api;
+  const { api } = useCity();
+  useEffect(() => {
+    current = api;
+  }, [api]);
   return null;
 }
 

@@ -30,9 +30,17 @@ interface CityContextValue {
 const CityContext = createContext<CityContextValue | null>(null);
 
 export function CityProvider({ children }: { children: ReactNode }) {
+  const reduce = usePrefersReducedMotion();
   const [palette, setPalette] = useState(0);
   const [rain, setRain] = useState(true);
-  const [motion, setMotion] = useState(true);
+  const [motion, setMotion] = useState(!reduce);
+  // As in the prototype, the Motion control follows the system setting whenever that setting changes.
+  // React adjusts the state during the render that sees the change, so no effect renders twice.
+  const [reduceSeen, setReduceSeen] = useState(reduce);
+  if (reduceSeen !== reduce) {
+    setReduceSeen(reduce);
+    setMotion(!reduce);
+  }
   const [api, setApi] = useState<CityApi>(idleCityApi);
   // Stable, so the city can register itself from an effect without re-running that effect.
   const registerApi = useCallback(
@@ -48,10 +56,6 @@ export function CityProvider({ children }: { children: ReactNode }) {
     root.setProperty("--a3", colours.a3);
     api.setPalette(palette);
   }, [palette, api]);
-
-  // As in the prototype, the Motion control follows the system setting whenever that setting changes.
-  const reduce = usePrefersReducedMotion();
-  useEffect(() => setMotion(!reduce), [reduce]);
 
   useEffect(() => api.setRain(rain), [rain, api]);
   useEffect(() => api.setMotion(motion), [motion, api]);
