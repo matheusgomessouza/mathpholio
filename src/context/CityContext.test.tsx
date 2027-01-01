@@ -3,7 +3,7 @@
  */
 import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cityPalettes } from "@/variables/data";
 import { CityProvider, idleCityApi, useCity } from "./CityContext";
 
@@ -11,7 +11,30 @@ const wrapper = ({ children }: { children: ReactNode }) => (
   <CityProvider>{children}</CityProvider>
 );
 
+function mockReducedMotion(initial: boolean) {
+  let matches = initial;
+  const listeners = new Set<() => void>();
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({
+      get matches() {
+        return matches;
+      },
+      addEventListener: (_: string, cb: () => void) => listeners.add(cb),
+      removeEventListener: (_: string, cb: () => void) => listeners.delete(cb),
+    }))
+  );
+  return (next: boolean) => {
+    matches = next;
+    listeners.forEach((cb) => cb());
+  };
+}
+
 describe("CityContext", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("lets sections call the city before it exists", () => {
     const { result } = renderHook(() => useCity(), { wrapper });
     expect(result.current.api).toBe(idleCityApi);
@@ -35,6 +58,17 @@ describe("CityContext", () => {
     expect(city.setRain).toHaveBeenLastCalledWith(false);
     act(() => result.current.setPalette(2));
     expect(city.setPalette).toHaveBeenLastCalledWith(2);
+  });
+
+  it("makes the Motion control follow the system setting when it changes", () => {
+    const change = mockReducedMotion(true);
+    const { result, rerender } = renderHook(() => useCity(), { wrapper });
+    expect(result.current.motion).toBe(false);
+    act(() => change(false));
+    expect(result.current.motion).toBe(true);
+    act(() => result.current.setMotion(false));
+    rerender();
+    expect(result.current.motion).toBe(false);
   });
 
   it("keeps setApi stable when the api changes", () => {

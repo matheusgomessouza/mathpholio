@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { boot } from "@/variables/data";
 import styles from "./Boot.module.css";
 
 export const BOOT_SEEN_KEY = "mathpholio:boot-seen";
+
+const subscribeToNothing = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
 
 /**
  * The boot screen types its lines, then fades out after 2.3 s, or at once on a click or key.
@@ -14,15 +18,21 @@ export const BOOT_SEEN_KEY = "mathpholio:boot-seen";
  */
 export function BootComponent() {
   const reduce = usePrefersReducedMotion();
-  const [active, setActive] = useState(false);
+  // false on the server and during hydration, so the server HTML and the first client render match.
+  const hydrated = useSyncExternalStore(subscribeToNothing, onClient, onServer);
+  // Read once: the key that this visit writes must not hide the boot that this visit starts.
+  const [seenBefore] = useState(
+    () =>
+      typeof sessionStorage !== "undefined" &&
+      sessionStorage.getItem(BOOT_SEEN_KEY) !== null
+  );
+  const active = hydrated && !reduce && !seenBefore;
   const [shown, setShown] = useState(0);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
-    if (reduce || sessionStorage.getItem(BOOT_SEEN_KEY)) return;
-    sessionStorage.setItem(BOOT_SEEN_KEY, "1");
-    setActive(true);
-  }, [reduce]);
+    if (active) sessionStorage.setItem(BOOT_SEEN_KEY, "1");
+  }, [active]);
 
   useEffect(() => {
     if (!active || gone) return;

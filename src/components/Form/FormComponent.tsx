@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId } from "react";
 import { FieldErrors, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -25,7 +25,6 @@ function summary(errors: FieldErrors<ContactFormProps>) {
 
 export function FormComponent() {
   const id = useId();
-  const formRef = useRef<HTMLFormElement>(null);
   const city = useCity();
 
   const {
@@ -56,8 +55,10 @@ export function FormComponent() {
     city.api.flash();
   });
 
-  const onSubmit: SubmitHandler<ContactFormProps> = () => {
-    sendEmail(formRef.current);
+  // EmailJS reads the fields from the form element, so the submit event gives it. React clears
+  // currentTarget before the async validation ends, and target keeps the form.
+  const onSubmit: SubmitHandler<ContactFormProps> = (_data, event) => {
+    sendEmail(event?.target instanceof HTMLFormElement ? event.target : null);
   };
 
   const invalid = (field: keyof ContactFormProps) =>
@@ -66,12 +67,7 @@ export function FormComponent() {
   const message = summary(errors) || (isError ? contact.failed : "");
 
   return (
-    <form
-      ref={formRef}
-      className={styles.form}
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-    >
+    <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className={styles.row}>
         <p className={styles.field}>
           <label htmlFor={`${id}name`}>{contact.fields.name}</label>
